@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ultimate Ad Blocker Test</title>
+  <style>
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #141414;
+      padding: 24px;
+      border-radius: 16px;
+      width: 460px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.6);
+    }
+    h1 { text-align:center; margin-top:0; }
+    button {
+      width:100%;
+      padding:14px;
+      font-size:16px;
+      font-weight:700;
+      border:none;
+      border-radius:12px;
+      background:#00ff88;
+      cursor:pointer;
+      margin-bottom:14px;
+    }
+    .progress {
+      height:10px;
+      background:#222;
+      border-radius:10px;
+      overflow:hidden;
+      margin-bottom:14px;
+    }
+    .bar {
+      height:100%;
+      width:0%;
+      background:#00ff88;
+      transition:width .3s ease;
+    }
+    .summary {
+      text-align:center;
+      font-size:14px;
+      margin-bottom:12px;
+    }
+    .rating {
+      text-align:center;
+      font-weight:700;
+      margin-bottom:12px;
+    }
+    ul {
+      list-style:none;
+      padding:0;
+      margin:0;
+      max-height:300px;
+      overflow-y:auto;
+    }
+    li {
+      display:flex;
+      justify-content:space-between;
+      padding:7px 0;
+      border-bottom:1px solid #262626;
+      font-size:13px;
+    }
+    .blocked{color:#ff4d4d}
+    .allowed{color:#4dff88}
+    .testing{color:#ffaa4d}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Ultimate Ad Blocker Test</h1>
+    <button onclick="runTests()">Run Full Test</button>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="summary" id="summary">Idle</div>
+    <div class="rating" id="rating"></div>
+    <ul id="results"></ul>
+  </div>
+
+<script>
+const tests = [
+ {name:"Google Analytics",url:"https://www.google-analytics.com/analytics.js"},
+ {name:"Google Tag Manager",url:"https://www.googletagmanager.com/gtm.js"},
+ {name:"Google Ads",url:"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"},
+ {name:"DoubleClick",url:"https://stats.g.doubleclick.net/dc.js"},
+ {name:"Facebook Pixel",url:"https://connect.facebook.net/en_US/fbevents.js"},
+ {name:"TikTok Pixel",url:"https://analytics.tiktok.com/i18n/pixel/sdk.js"},
+ {name:"Twitter/X Ads",url:"https://static.ads-twitter.com/uwt.js"},
+ {name:"Snapchat Pixel",url:"https://sc-static.net/scevent.min.js"},
+ {name:"LinkedIn Insight",url:"https://snap.licdn.com/li.lms-analytics/insight.min.js"},
+ {name:"Amazon Ads",url:"https://c.amazon-adsystem.com/aax2/apstag.js"},
+ {name:"Taboola",url:"https://cdn.taboola.com/libtrc/universal-loader.js"},
+ {name:"Outbrain",url:"https://widgets.outbrain.com/outbrain.js"},
+ {name:"Scorecard Research",url:"https://sb.scorecardresearch.com/beacon.js"},
+ {name:"Cloudflare Beacon",url:"https://static.cloudflareinsights.com/beacon.min.js"},
+ {name:"Hotjar",url:"https://static.hotjar.com/c/hotjar-"},
+ {name:"Yandex Metrica",url:"https://mc.yandex.ru/metrika/tag.js"},
+ {name:"AdSense",url:"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"},
+ {name:"Generic Ad Domain",url:"https://ads.example.com/ad.js"}
+];
+
+function runTests(){
+ const results=document.getElementById("results");
+ const summary=document.getElementById("summary");
+ const bar=document.getElementById("bar");
+ const rating=document.getElementById("rating");
+ results.innerHTML="";
+ rating.textContent="";
+ let blocked=0,allowed=0,done=0;
+ summary.textContent="Running tests…";
+
+ tests.forEach((t,i)=>{
+  const li=document.createElement("li");
+  li.textContent=t.name;
+  const s=document.createElement("span");
+  s.textContent="Testing…";
+  s.className="testing";
+  li.appendChild(s);
+  results.appendChild(li);
+
+  const sc=document.createElement("script");
+  sc.src=t.url;
+  sc.async=true;
+
+  sc.onload=()=>{
+    s.textContent="FAILED (Allowed)";
+    s.className="allowed";
+    allowed++; finish();
+  };
+  sc.onerror=()=>{
+    s.textContent="PASSED (Blocked)";
+    s.className="blocked";
+    blocked++; finish();
+  };
+
+  document.body.appendChild(sc);
+ });
+
+ function finish(){
+  done++;
+  bar.style.width=((done/tests.length)*100)+"%";
+  if(done===tests.length){
+    const percent=Math.round((blocked/tests.length)*100);
+    summary.innerHTML=`Passed: <span class='blocked'>${blocked}</span> | Failed: <span class='allowed'>${allowed}</span> | Total: ${tests.length}`;
+
+    let strength="Weak";
+    if(percent>40) strength="Okay";
+    if(percent>60) strength="Strong";
+    if(percent>80) strength="Extreme";
+
+    rating.textContent=`Protection Strength: ${strength} (${percent}%)`;
+  }
+ }
+}
+</script>
+</body>
+</html>
